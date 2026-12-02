@@ -753,8 +753,8 @@ void main() {
 
   /* ---- Layout: the comparison frame, its control dock, and the globe's size ---- */
   let vw = 0, vh = 0, dpr = 1, frameRect = null, globeScale = 300, globeAnchor = [0, 0];
-  // Globe center on screen: the frame center when zoomed into an event (so the two line up exactly);
-  // on narrow screens the zoomed-out globe sits a little lower, clear of the top bar.
+  // Globe center on screen: the frame center when zoomed into an event (so the two line up exactly), and
+  // globeAnchor (set in layout) when zoomed out.
   const anchorFor = v => {
     const fx = frameRect.x + frameRect.w / 2, fy = frameRect.y + frameRect.h / 2;
     return [fx + (globeAnchor[0] - fx) * (1 - v.z), fy + (globeAnchor[1] - fy) * (1 - v.z)];
@@ -770,7 +770,10 @@ void main() {
     d3.select('#frame').style('left', `${frameRect.x}px`).style('top', `${frameRect.y}px`).style('width', `${w}px`).style('height', `${h}px`);
     d3.select('#dock').style('left', `${frameRect.x}px`).style('top', `${frameRect.y + h + 10}px`).style('width', `${w}px`);
     globeScale = Math.min(availW, wide ? vh - top - 40 : vh * 0.62) * 0.42;
-    globeAnchor = wide ? [frameRect.x + w / 2, frameRect.y + h / 2] : [vw / 2, Math.max(frameRect.y + h / 2, top + globeScale + 28)];
+    // Wide screens: the zoomed-out globe sits halfway between the bottom of the top bar and the bottom of the
+    // window, so the space above and below it is the same (it moves to the frame's center as it zooms in).
+    const barBottom = document.querySelector('.topbar').getBoundingClientRect().bottom || top - 12;
+    globeAnchor = wide ? [frameRect.x + w / 2, (barBottom + vh) / 2] : [vw / 2, Math.max(frameRect.y + h / 2, top + globeScale + 28)];
     // Zoomed into an event, its latitude span fills the frame height and a horizontal stretch makes its
     // longitude span fill the width, so the globe lines up with the flat 960×640 image.
     const projection = d3.geoOrthographic();
